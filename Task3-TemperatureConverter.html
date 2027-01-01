@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Converter</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#172033;background:radial-gradient(circle at 15% 10%,#ffe0b8,transparent 34%),radial-gradient(circle at 90% 90%,#bde7ff,transparent 36%),#eef4ff}
+.card{width:min(620px,100%);background:rgba(255,255,255,.92);border-radius:28px;padding:42px;box-shadow:0 28px 70px rgba(45,70,120,.18)}
+.eyebrow{letter-spacing:3px;text-transform:uppercase;color:#52719b;font-size:12px;font-weight:700;margin-bottom:12px}
+h1{font-size:clamp(36px,7vw,56px);line-height:1.05;margin-bottom:14px}
+.sub{color:#64748b;margin-bottom:32px;line-height:1.6}
+label{display:block;font-weight:700;margin:18px 0 8px}
+input,select{width:100%;padding:16px;border:2px solid #dbe5f3;border-radius:14px;font-size:18px;background:white;color:#172033;outline:none}
+input:focus,select:focus{border-color:#4f7cff;box-shadow:0 0 0 4px rgba(79,124,255,.14)}
+button{width:100%;margin-top:26px;padding:16px;border:0;border-radius:14px;background:#315fdb;color:white;font-size:17px;font-weight:700;cursor:pointer}
+button:hover{background:#244db8}
+.error{display:none;margin-top:18px;padding:14px 16px;border-radius:12px;background:#fff1f2;color:#be123c}
+.results{display:none;margin-top:26px;grid-template-columns:repeat(3,1fr);gap:14px}
+.result{background:#f1f6ff;border-radius:16px;padding:20px 14px;text-align:center}
+.result small{display:block;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.result strong{font-size:24px;word-break:break-word}
+.note{margin-top:24px;color:#7c8aa0;font-size:14px;text-align:center}
+@media(max-width:560px){.card{padding:30px 22px}.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="eyebrow">OIBSIP Task 3</div>
+  <h1>Temperature Converter</h1>
+  <p class="sub">Enter a temperature, choose its unit, and instantly see the value in Celsius, Fahrenheit, and Kelvin.</p>
+
+  <label for="temperature">Temperature</label>
+  <input id="temperature" type="number" step="any" placeholder="Example: 37" autocomplete="off">
+
+  <label for="unit">Unit</label>
+  <select id="unit">
+    <option value="celsius">Celsius (°C)</option>
+    <option value="fahrenheit">Fahrenheit (°F)</option>
+    <option value="kelvin">Kelvin (K)</option>
+  </select>
+
+  <button id="convert" type="button">Convert Temperature</button>
+  <div class="error" id="error" role="alert"></div>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="result"><small>Celsius</small><strong id="celsiusResult">—</strong></div>
+    <div class="result"><small>Fahrenheit</small><strong id="fahrenheitResult">—</strong></div>
+    <div class="result"><small>Kelvin</small><strong id="kelvinResult">—</strong></div>
+  </section>
+
+  <p class="note">Tip: Press Enter after typing a temperature to convert it.</p>
+</main>
+<script>
+const input = document.getElementById('temperature');
+const unit = document.getElementById('unit');
+const button = document.getElementById('convert');
+const errorBox = document.getElementById('error');
+const results = document.getElementById('results');
+
+function format(value) {
+  return Number(value.toFixed(2)).toLocaleString('en-IN');
+}
+
+function convertTemperature() {
+  const rawValue = input.value.trim();
+  const value = Number(rawValue);
+  errorBox.style.display = 'none';
+  results.style.display = 'none';
+
+  if (rawValue === '' || Number.isNaN(value)) {
+    errorBox.textContent = 'Please enter a valid temperature.';
+    errorBox.style.display = 'block';
+    input.focus();
+    return;
+  }
+
+  let celsius;
+  if (unit.value === 'celsius') {
+    celsius = value;
+  } else if (unit.value === 'fahrenheit') {
+    celsius = (value - 32) * 5 / 9;
+  } else {
+    celsius = value - 273.15;
+  }
+
+  if (celsius < -273.15) {
+    errorBox.textContent = 'That temperature is below absolute zero (-273.15°C), so it is not physically possible.';
+    errorBox.style.display = 'block';
+    input.focus();
+    return;
+  }
+
+  const fahrenheit = celsius * 9 / 5 + 32;
+  const kelvin = celsius + 273.15;
+
+  document.getElementById('celsiusResult').textContent = format(celsius) + ' °C';
+  document.getElementById('fahrenheitResult').textContent = format(fahrenheit) + ' °F';
+  document.getElementById('kelvinResult').textContent = format(kelvin) + ' K';
+  results.style.display = 'grid';
+}
+
+button.addEventListener('click', convertTemperature);
+input.addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') convertTemperature();
+});
+unit.addEventListener('change', function() {
+  if (input.value.trim() !== '') convertTemperature();
+});
+</script>
+</body>
+</html>
